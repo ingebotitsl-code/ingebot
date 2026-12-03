@@ -38,6 +38,34 @@ const AppError = require('../utils/AppError');
  * @returns {Promise<object>} respuesta cruda de la API (sin interpretar)
  */
 async function llamarApiAlumno(numeroControl) {
+ // Modo simulado: solo para entornos fuera de la red del ITSL (pruebas).
+  // Se enciende con ITSL_API_MODO=simulado y acepta solo los números
+  // de control listados en ITSL_ALUMNOS_PRUEBA (separados por comas).
+  if (process.env.ITSL_API_MODO === 'simulado') {
+    const permitidos = (process.env.ITSL_ALUMNOS_PRUEBA || '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+
+    if (!permitidos.includes(String(numeroControl))) {
+      return { status: 'OK', length: 0, data: [] };
+    }
+
+    return {
+      status: 'OK',
+      length: 1,
+      data: [
+        {
+          numeroControl: String(numeroControl),
+          nombreAlumno: 'ALUMNO DE PRUEBA',
+          carrera: 'INGENIERÍA EN SISTEMAS COMPUTACIONALES',
+          activo: 1,
+          sistemaEscolar: 'presencial',
+        },
+      ],
+    };
+  }
+
   const baseUrl = process.env.ITSL_ALUMNO_API_URL;
   const token = process.env.ITSL_API_TOKEN;
 
