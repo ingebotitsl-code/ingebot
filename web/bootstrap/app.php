@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Railway recibe las visitas por https y se las pasa a Laravel.
+        // Con esto Laravel genera las ligas de estilos con https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             LimpiarRecordatorioInvalido::class,
         ]);
